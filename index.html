@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kelas Bahasa Arab 3D</title>
+<title>Bahasa Arab Tahun 3 - Al-Faslu</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial;background:#9bc9df}
@@ -109,9 +109,9 @@ button{cursor:pointer}
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 
-/* =========================
-   16 KOSA KATA
-========================= */
+/* ===================================
+   DATA 16 KOSA KATA
+=================================== */
 const data=[
  ["كُرْسِيٌّ","Kerusi","هَذَا كُرْسِيٌّ"],
  ["مَكْتَبٌ","Meja","هَذَا مَكْتَبٌ"],
@@ -131,6 +131,7 @@ const data=[
  ["لَوْحَةٌ","Papan kenyataan","هَذِهِ لَوْحَةٌ"]
 ];
 
+/* UNGKAPAN HARIAN */
 const daily=[
  ["السَّلَامُ عَلَيْكُمْ","Assalamualaikum"],
  ["وَعَلَيْكُمُ السَّلَامُ","Waalaikumussalam"],
@@ -155,6 +156,9 @@ let lastText="",soundEnabled=true;
 const learned=new Set();
 let lastHit=null;
 
+/* ===================================
+   THREE.JS ASAS
+=================================== */
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9bc9df);
 
@@ -209,27 +213,112 @@ const glass=new THREE.MeshStandardMaterial({color:0x82cfee,roughness:.2});
 function box(p,x,y,z,w,h,d,m){
  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
  o.position.set(x,y,z);
- o.castShadow=true;o.receiveShadow=true;p.add(o);return o;
+ o.castShadow=true;
+ o.receiveShadow=true;
+ p.add(o);
+ return o;
 }
 function cyl(p,x,y,z,r1,r2,h,m){
  const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,24),m);
- o.position.set(x,y,z);o.castShadow=true;p.add(o);return o;
+ o.position.set(x,y,z);
+ o.castShadow=true;
+ p.add(o);
+ return o;
 }
 function ball(p,x,y,z,r,m){
  const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m);
- o.position.set(x,y,z);o.castShadow=true;p.add(o);return o;
+ o.position.set(x,y,z);
+ o.castShadow=true;
+ p.add(o);
+ return o;
 }
 
-/* =========================
-   BANGUNAN KELAS
-========================= */
+/* ===================================
+   KELAS DAN LANTAI
+=================================== */
 box(scene,0,-.3,0,25,.5,22,floorMat);
 
 /* DINDING BELAKANG SAHAJA */
 box(scene,0,6,-11,25,12,.4,wall);
 
-/* KIRI, KANAN DAN HADAPAN TERBUKA */
+/* BUMBUNG KELAS */
 box(scene,0,12.2,0,25,.35,22,white);
+
+/* ===================================
+   TULISAN ATAS BUMBUNG
+=================================== */
+function roofWriting(){
+ const c=document.createElement("canvas");
+ c.width=1800;
+ c.height=1000;
+ const ctx=c.getContext("2d");
+
+ ctx.fillStyle="#f5eddb";
+ ctx.fillRect(0,0,1800,1000);
+
+ /* Bingkai */
+ ctx.strokeStyle="#a47a32";
+ ctx.lineWidth=15;
+ ctx.strokeRect(45,45,1710,910);
+ ctx.lineWidth=4;
+ ctx.strokeRect(68,68,1664,864);
+
+ /* Hiasan sudut */
+ ctx.lineWidth=10;
+ for(const x of [90,1710]){
+  for(const y of [110,890]){
+   ctx.strokeRect(x-20,y-20,40,40);
+  }
+ }
+
+ /* Tulisan Arab gaya Kufi tebal */
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.direction="rtl";
+ ctx.fillStyle="#39205e";
+ ctx.font="bold 125px Arial";
+ ctx.fillText("اللُّغَةُ الْعَرَبِيَّةُ",900,275);
+ ctx.font="bold 105px Arial";
+ ctx.fillText("لِلصَّفِّ الثَّالِثِ",900,420);
+
+ /* Rumi biasa */
+ ctx.direction="ltr";
+ ctx.fillStyle="#39205e";
+ ctx.font="bold 78px Arial";
+ ctx.fillText("Bahasa Arab Tahun 3",900,570);
+
+ /* Tema Arab */
+ ctx.direction="rtl";
+ ctx.font="bold 75px Arial";
+ ctx.fillText("الْفَصْلُ",900,705);
+
+ /* Tema Rumi */
+ ctx.direction="ltr";
+ ctx.font="bold 55px Arial";
+ ctx.fillText("Tema: Al-Faslu",900,790);
+
+ /* Hakcipta kecil */
+ ctx.fillStyle="#725d46";
+ ctx.font="28px Arial";
+ ctx.fillText("Hakcipta IdmI@AbdunFaqeer",900,890);
+
+ const texture=new THREE.CanvasTexture(c);
+ texture.colorSpace=THREE.SRGBColorSpace;
+
+ const material=new THREE.MeshBasicMaterial({
+  map:texture,
+  side:THREE.DoubleSide
+ });
+
+ const sign=new THREE.Mesh(
+  new THREE.PlaneGeometry(19,10.5),
+  material
+ );
+ sign.rotation.x=-Math.PI/2;
+ sign.position.set(0,12.39,0);
+ scene.add(sign);
+}
+roofWriting();
 
 /* TINGKAP */
 for(const x of [-8,0,8]){
@@ -239,7 +328,9 @@ for(const x of [-8,0,8]){
  box(scene,x,7.5,-10.5,3.8,.12,.08,white);
 }
 
-/* PAPAN TULIS UTAMA */
+/* ===================================
+   PAPAN TULIS
+=================================== */
 const board=new THREE.Group();
 board.position.set(0,6,-10.35);
 scene.add(board);
@@ -247,28 +338,35 @@ box(board,0,0,0,8.8,3.5,.3,wood);
 box(board,0,0,.18,8.45,3.12,.08,green);
 box(board,0,-1.8,.22,9,.12,.5,wood2);
 
-/* PAPAN KENYATAAN - KIRI PAPAN TULIS */
+/* ===================================
+   PAPAN PENULISAN
+=================================== */
 const notice=new THREE.Group();
 notice.position.set(-8.1,6.2,-10.35);
 scene.add(notice);
 box(notice,0,0,0,4.5,4.5,.32,wood);
 box(notice,0,0,.19,4.25,4.25,.07,mat(0xf4dfa9));
 
-/* PAPAN PERKATAAN HARIAN - KANAN PAPAN TULIS */
+/* ===================================
+   PAPAN PERKATAAN HARIAN
+=================================== */
 const dailyBoard=new THREE.Group();
 dailyBoard.position.set(8.1,6.2,-10.35);
 scene.add(dailyBoard);
 box(dailyBoard,0,0,0,4.5,4.5,.32,wood);
 box(dailyBoard,0,0,.19,4.25,4.25,.07,mat(0xd7e9d5));
 
-/* TEKS PADA PAPAN 3D */
+/* TEKS PAPAN */
 function makeTexture(text,bg="#f4dfa9",fg="#49245f"){
  const c=document.createElement("canvas");
  c.width=1024;c.height=256;
  const ctx=c.getContext("2d");
- ctx.fillStyle=bg;ctx.fillRect(0,0,1024,256);
- ctx.fillStyle=fg;ctx.font="bold 100px Arial";
- ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillStyle=bg;
+ ctx.fillRect(0,0,1024,256);
+ ctx.fillStyle=fg;
+ ctx.font="bold 100px Arial";
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
  ctx.fillText(text,512,128);
  const tex=new THREE.CanvasTexture(c);
  tex.colorSpace=THREE.SRGBColorSpace;
@@ -277,9 +375,10 @@ function makeTexture(text,bg="#f4dfa9",fg="#49245f"){
 function boardText(parent,text,x,y,z,w,h,bg,fg){
  const m=new THREE.MeshBasicMaterial({map:makeTexture(text,bg,fg)});
  const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);
- o.position.set(x,y,z);parent.add(o);return o;
+ o.position.set(x,y,z);
+ parent.add(o);
+ return o;
 }
-
 boardText(notice,"PENULISAN",0,1.55,.24,3.9,.7,"#f4dfa9","#49245f");
 boardText(notice,"الْكِتَابَةُ",0,.75,.24,3.7,.55,"#f4dfa9","#8b2929");
 boardText(notice,"SENTUH DI SINI",0,-.45,.24,3.5,.45,"#f4dfa9","#49245f");
@@ -288,7 +387,7 @@ boardText(dailyBoard,"PERKATAAN HARIAN",0,1.55,.24,4,.7,"#d7e9d5","#23633b");
 boardText(dailyBoard,"الْعِبَارَاتُ الْيَوْمِيَّةُ",0,.7,.24,3.9,.55,"#d7e9d5","#8b2929");
 boardText(dailyBoard,"SENTUH DI SINI",0,-.45,.24,3.5,.45,"#d7e9d5","#23633b");
 
-/* MEJA MURID DAN GURU */
+/* MEJA GURU */
 const teacher=new THREE.Group();
 teacher.position.set(0,0,-7);
 scene.add(teacher);
@@ -297,34 +396,45 @@ for(const x of [-2.4,2.4])
  for(const z of [-.8,.8])
   box(teacher,x,.95,z,.16,1.9,.16,dark);
 
+/* MEJA DAN KERUSI */
 function desk(x,z){
- const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
  box(g,0,1.8,0,3,.28,1.8,wood2);
  box(g,0,1.96,0,2.8,.04,1.6,wood);
- for(const a of [-1,1])for(const b of [-1,1])
-  box(g,a*1.28,.9,b*.7,.14,1.8,.14,dark);
+ for(const a of [-1,1])
+  for(const b of [-1,1])
+   box(g,a*1.28,.9,b*.7,.14,1.8,.14,dark);
 }
 function chair(x,z){
- const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
  box(g,0,1,0,1.5,.22,1.4,blue);
  box(g,0,1.85,-.55,1.5,1.7,.18,blue);
- for(const a of [-.6,.6])for(const b of [-.55,.55])
-  box(g,a,.5,b,.12,1,.12,dark);
+ for(const a of [-.6,.6])
+  for(const b of [-.55,.55])
+   box(g,a,.5,b,.12,1,.12,dark);
 }
 desk(-7,0);desk(7,0);desk(-7,6);desk(7,6);
 chair(-7,2);chair(7,2);chair(-7,8);chair(7,8);
 
-/* KIPAS SILING */
+/* ===================================
+   KIPAS SILING TERGANTUNG
+=================================== */
 const fanMount=new THREE.Group();
 fanMount.position.set(0,11.95,1);
 scene.add(fanMount);
 cyl(fanMount,0,0,0,.5,.5,.15,metal);
 cyl(fanMount,0,-.65,0,.09,.09,1.25,metal);
+
 const motor=new THREE.Group();
 motor.position.set(0,-1.35,0);
 fanMount.add(motor);
 cyl(motor,0,0,0,.42,.42,.5,dark);
 cyl(motor,0,-.3,0,.26,.26,.12,metal);
+
 const rotor=new THREE.Group();
 rotor.position.set(0,-.4,0);
 motor.add(rotor);
@@ -337,22 +447,27 @@ for(let i=0;i<4;i++){
 }
 cyl(motor,0,-.5,0,.13,.13,.1,yellow);
 
-/* LAMPU */
+/* LAMPU SILING */
 const lampLights=[];
 for(const x of [-8,0,8]){
- const g=new THREE.Group();g.position.set(x,11.8,-2);scene.add(g);
+ const g=new THREE.Group();
+ g.position.set(x,11.8,-2);
+ scene.add(g);
  cyl(g,0,0,0,.06,.06,.5,metal);
  ball(g,0,-.35,0,.4,yellow);
  const l=new THREE.PointLight(0xffe8a4,.7,12);
- l.position.set(0,-.5,0);g.add(l);lampLights.push(l);
+ l.position.set(0,-.5,0);
+ g.add(l);
+ lampLights.push(l);
 }
 
-/* =========================
-   ZON SENTUH PAPAN
-========================= */
+/* ===================================
+   KAWASAN SENTUH
+=================================== */
 const raycaster=new THREE.Raycaster();
 const pointer=new THREE.Vector2();
 const clickable=[];
+
 function addHit(parent,x,y,z,w,h,d,action){
  const o=new THREE.Mesh(
   new THREE.BoxGeometry(w,h,d),
@@ -367,9 +482,9 @@ function addHit(parent,x,y,z,w,h,d,action){
 addHit(notice,0,0,.5,4.3,4.3,.8,"writing");
 addHit(dailyBoard,0,0,.5,4.3,4.3,.8,"daily");
 
-/* =========================
-   16 OBJEK 3D
-========================= */
+/* ===================================
+   OBJEK 3D 16 KOSA KATA
+=================================== */
 const animated=[];
 function makeObject(i,x,y,z){
  const g=new THREE.Group();
@@ -386,15 +501,17 @@ function makeObject(i,x,y,z){
  const g=makeObject(0,-8,0,-2);
  box(g,0,1.6,0,1.8,.25,1.5,wood2);
  box(g,0,2.5,-.58,1.8,1.8,.2,blue);
- for(const x of [-.7,.7])for(const z of [-.55,.55])
-  box(g,x,.8,z,.15,1.6,.15,dark);
+ for(const x of [-.7,.7])
+  for(const z of [-.55,.55])
+   box(g,x,.8,z,.15,1.6,.15,dark);
 }
 /* 2 MEJA */
 {
  const g=makeObject(1,-3,0,-2);
  box(g,0,1.6,0,3.5,.3,2.2,wood2);
- for(const x of [-1.4,1.4])for(const z of [-.8,.8])
-  box(g,x,.8,z,.15,1.6,.15,dark);
+ for(const x of [-1.4,1.4])
+  for(const z of [-.8,.8])
+   box(g,x,.8,z,.15,1.6,.15,dark);
 }
 /* 3 PAPAN TULIS */
 {
@@ -427,21 +544,24 @@ function makeObject(i,x,y,z){
  const g=makeObject(6,-4,0,3);
  box(g,0,.3,0,1.8,.25,2,pink);
  box(g,0,.45,0,1.6,.05,1.8,white);
- for(const z of [-.5,0,.5])box(g,0,.5,z,1.2,.025,.03,blue);
+ for(const z of [-.5,0,.5])
+  box(g,0,.5,z,1.2,.025,.03,blue);
 }
 /* 8 PEMBARIS */
 {
  const g=makeObject(7,0,0,3);
  const r=box(g,0,.2,0,2.8,.12,.4,yellow);
  r.rotation.y=-.3;
- for(let i=0;i<8;i++)box(g,-1.2+i*.34,.27,0,.025,.04,.25,dark);
+ for(let i=0;i<8;i++)
+  box(g,-1.2+i*.34,.27,0,.025,.04,.25,dark);
 }
 /* 9 BEKAS PENSEL */
 {
  const g=makeObject(8,4,0,3);
  box(g,0,.4,0,1.6,.65,.9,pink);
  box(g,0,.75,0,1.5,.1,.85,yellow);
- for(let i=0;i<3;i++)cyl(g,-.4+i*.4,1.15,0,.055,.055,.8,blue);
+ for(let i=0;i<3;i++)
+  cyl(g,-.4+i*.4,1.15,0,.055,.055,.8,blue);
 }
 /* 10 ALMARI */
 {
@@ -451,7 +571,8 @@ function makeObject(i,x,y,z){
  box(g,.58,2.5,.5,1.05,4.6,.08,wood2);
  ball(g,-.15,2.5,.62,.1,metal);
  ball(g,.15,2.5,.62,.1,metal);
- for(const y of [1.3,2.5,3.7])box(g,0,y,.25,2.2,.09,.7,dark);
+ for(const y of [1.3,2.5,3.7])
+  box(g,0,y,.25,2.2,.09,.7,dark);
 }
 /* 11 PINTU */
 {
@@ -498,9 +619,9 @@ function makeObject(i,x,y,z){
  box(g,0,0,.09,3.25,2.55,.04,mat(0xf4dfa9));
 }
 
-/* =========================
-   AUDIO
-========================= */
+/* ===================================
+   AUDIO ARAB
+=================================== */
 function speak(t){
  lastText=t;
  if(!soundEnabled||!window.speechSynthesis)return;
@@ -509,7 +630,9 @@ function speak(t){
  u.lang="ar-SA";
  u.rate=.78;
  u.pitch=1;
- const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith("ar"));
+ const v=speechSynthesis.getVoices().find(
+  x=>x.lang.toLowerCase().startsWith("ar")
+ );
  if(v)u.voice=v;
  speechSynthesis.speak(u);
 }
@@ -521,9 +644,9 @@ function toast(t){
  toast.timer=setTimeout(()=>el.style.opacity=0,1800);
 }
 
-/* =========================
+/* ===================================
    PAPAR 16 KOSA KATA
-========================= */
+=================================== */
 const writingPanel=document.querySelector("#writingPanel");
 const vocabList=document.querySelector("#vocabList");
 
@@ -541,13 +664,11 @@ data.forEach((item,i)=>{
  vocabList.appendChild(row);
 });
 
-/* =========================
-   PAPAR UNGKAPAN HARIAN
-========================= */
+/* PAPAR UNGKAPAN HARIAN */
 const dailyPanel=document.querySelector("#dailyPanel");
 const dailyList=document.querySelector("#dailyList");
 
-daily.forEach((item,i)=>{
+daily.forEach(item=>{
  const row=document.createElement("div");
  row.className="dailyItem";
  const ar=document.createElement("div");
@@ -571,9 +692,9 @@ function closePanels(){
 document.querySelector("#closeWriting").onclick=closePanels;
 document.querySelector("#closeDaily").onclick=closePanels;
 
-/* =========================
+/* ===================================
    REKOD PEMBELAJARAN
-========================= */
+=================================== */
 function updateLearning(){
  document.querySelector("#progress").textContent="📚 "+learned.size+" / 16";
  document.querySelector("#stars").textContent="⭐ "+learned.size;
@@ -595,9 +716,9 @@ function recordLearning(i,o){
  highlightObject(o);
 }
 
-/* =========================
+/* ===================================
    KUIZ 16 SOALAN
-========================= */
+=================================== */
 const quiz=document.querySelector("#quiz");
 const scoreBox=document.querySelector("#score");
 const question=document.querySelector("#question");
@@ -607,7 +728,9 @@ const next=document.querySelector("#next");
 
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 function startQuiz(){
- score=0;q=0;order=shuffle(data.map((_,i)=>i));
+ score=0;
+ q=0;
+ order=shuffle(data.map((_,i)=>i));
  scoreBox.textContent="Markah: 0 / 16";
  showQuestion();
 }
@@ -656,13 +779,15 @@ function showQuestion(){
 }
 next.onclick=()=>{q++;showQuestion()};
 
-/* =========================
+/* ===================================
    MODE PERMAINAN
-========================= */
+=================================== */
 document.querySelectorAll(".mode").forEach(btn=>{
  btn.onclick=()=>{
   mode=Number(btn.dataset.mode);
-  document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("active",b===btn));
+  document.querySelectorAll(".mode").forEach(
+   b=>b.classList.toggle("active",b===btn)
+  );
   if(window.speechSynthesis)speechSynthesis.cancel();
   closePanels();
   quiz.style.display=mode===4?"block":"none";
@@ -672,12 +797,13 @@ document.querySelectorAll(".mode").forEach(btn=>{
  };
 });
 
-/* =========================
-   SENTUHAN OBJEK
-========================= */
+/* ===================================
+   SENTUH OBJEK DAN PAPAN
+=================================== */
 let downX=0,downY=0;
 renderer.domElement.addEventListener("pointerdown",e=>{
- downX=e.clientX;downY=e.clientY;
+ downX=e.clientX;
+ downY=e.clientY;
 });
 
 renderer.domElement.addEventListener("pointerup",e=>{
@@ -689,39 +815,33 @@ renderer.domElement.addEventListener("pointerup",e=>{
  raycaster.setFromCamera(pointer,camera);
 
  const hits=raycaster.intersectObjects(clickable,true);
-
  if(!hits.length){
   closePanels();
   return;
  }
 
  let o=hits[0].object;
- while(o && o.userData.action===undefined && o.userData.index===undefined){
+ while(o&&o.userData.action===undefined&&o.userData.index===undefined){
   o=o.parent;
  }
-
  if(!o){
   closePanels();
   return;
  }
 
- /* PAPAN PENULISAN */
  if(o.userData.action==="writing"){
   dailyPanel.style.display="none";
   writingPanel.style.display="block";
   return;
  }
 
- /* PAPAN PERKATAAN HARIAN */
  if(o.userData.action==="daily"){
   writingPanel.style.display="none";
   dailyPanel.style.display="block";
   return;
  }
 
- /* KLIK KAWASAN LAIN MENUTUP PANEL */
  closePanels();
-
  if(mode===4)return;
 
  if(o.userData.index!==undefined){
@@ -733,16 +853,18 @@ renderer.domElement.addEventListener("pointerup",e=>{
  }
 });
 
-/* =========================
+/* ===================================
    BUTANG AUDIO
-========================= */
+=================================== */
 document.querySelector("#repeat").onclick=()=>{
  if(lastText)speak(lastText);
 };
 document.querySelector("#sound").onclick=()=>{
  soundEnabled=!soundEnabled;
- document.querySelector("#sound").textContent=soundEnabled?"🔊 AUDIO":"🔇 SENYAP";
- if(!soundEnabled&&window.speechSynthesis)speechSynthesis.cancel();
+ document.querySelector("#sound").textContent=
+  soundEnabled?"🔊 AUDIO":"🔇 SENYAP";
+ if(!soundEnabled&&window.speechSynthesis)
+  speechSynthesis.cancel();
 };
 
 /* RESET BINTANG */
@@ -761,43 +883,58 @@ document.querySelector("#minus").onclick=()=>{
  camera.position.sub(controls.target).multiplyScalar(1.2).add(controls.target);
  controls.update();
 };
+
+/* PANDANGAN ATAS */
 document.querySelector("#view").onclick=()=>{
  camera.position.set(0,42,.1);
  controls.target.set(0,4,0);
  controls.update();
 };
+
+/* RESET KAMERA */
 document.querySelector("#reset").onclick=resetCamera;
 
 /* SKRIN PENUH */
 document.querySelector("#full").onclick=async()=>{
  try{
-  if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
-  else await document.exitFullscreen();
+  if(!document.fullscreenElement)
+   await document.documentElement.requestFullscreen();
+  else
+   await document.exitFullscreen();
  }catch(e){}
 };
 
-/* ANIMASI */
+/* ===================================
+   ANIMASI
+=================================== */
 const clock=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);
  const t=clock.getElapsedTime();
+
  rotor.rotation.y+=.035;
- lampLights.forEach((l,i)=>l.intensity=.65+Math.sin(t*2+i)*.12);
+ lampLights.forEach((l,i)=>{
+  l.intensity=.65+Math.sin(t*2+i)*.12;
+ });
+
  animated.forEach(a=>{
   if(a.obj!==lastHit){
    a.obj.position.y=a.y+Math.sin(t*1.5+a.phase)*.025;
   }
  });
+
  controls.update();
  renderer.render(scene,camera);
 }
 animate();
 
+/* RESPONSIVE */
 window.addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
+
 if(window.speechSynthesis)speechSynthesis.getVoices();
 </script>
 </body>
